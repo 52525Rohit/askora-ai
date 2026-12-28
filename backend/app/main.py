@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from google import genai
 from dotenv import load_dotenv
 
-from database import (
+from .database import (
     create_table,
     save_message,
     get_messages,
