@@ -38,14 +38,22 @@ Askora AI is an AI-powered chatbot built using React, FastAPI, Python, and Googl
 ```text
 askora-ai/
 ├── backend/
-│   ├── main.py
-│   ├── database.py
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   └── database.py
 │   ├── requirements.txt
 │   └── .env.example
 │
 ├── frontend/
 │   ├── public/
 │   ├── src/
+│   │   ├── components/
+│   │   │   ├── ChatInput.jsx
+│   │   │   ├── MessageList.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   └── WelcomeScreen.jsx
+│   │   ├── api.js
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   └── main.jsx
@@ -86,7 +94,7 @@ pip install -r requirements.txt
 
 ### 3. Configure Environment Variables
 
-Create a `.env` file inside the backend folder.
+Copy `backend/.env.example` to `backend/.env` and add your key.
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
@@ -97,7 +105,7 @@ Get your API key from [Google AI Studio](https://aistudio.google.com/apikey).
 ### 4. Run Backend
 
 ```bash
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
 Backend URL: http://127.0.0.1:8000

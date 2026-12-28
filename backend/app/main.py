@@ -35,7 +35,11 @@ create_table()
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        # Deployed frontend, e.g. https://askora.vercel.app
+        os.getenv("FRONTEND_URL", "").rstrip("/"),
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
