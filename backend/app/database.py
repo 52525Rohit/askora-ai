@@ -15,6 +15,7 @@ def create_table():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL DEFAULT '',
             session_id TEXT NOT NULL,
             role TEXT NOT NULL,
             message TEXT NOT NULL,
@@ -22,33 +23,40 @@ def create_table():
         )
     """)
 
+    # Databases made before user_id existed: old rows get '' and no user sees them.
+    columns = [row[1] for row in cursor.execute("PRAGMA table_info(messages)")]
+    if "user_id" not in columns:
+        cursor.execute(
+            "ALTER TABLE messages ADD COLUMN user_id TEXT NOT NULL DEFAULT ''"
+        )
+
     connection.commit()
     connection.close()
 
 
-def save_message(session_id, role, message):
+def save_message(user_id, session_id, role, message):
     connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
-        INSERT INTO messages (session_id, role, message)
-        VALUES (?, ?, ?)
-    """, (session_id, role, message))
+        INSERT INTO messages (user_id, session_id, role, message)
+        VALUES (?, ?, ?, ?)
+    """, (user_id, session_id, role, message))
 
     connection.commit()
     connection.close()
 
 
-def get_messages(session_id):
+def get_messages(user_id, session_id):
     connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
         SELECT role, message
         FROM messages
-        WHERE session_id = ?
+        WHERE user_id = ? AND session_id = ?
         ORDER BY id ASC
-    """, (session_id,))
+    """, (user_id, session_id))
 
     rows = cursor.fetchall()
     connection.close()
@@ -62,14 +70,14 @@ def get_messages(session_id):
     ]
 
 
-def delete_messages(session_id):
+def delete_messages(user_id, session_id):
     connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
         DELETE FROM messages
-        WHERE session_id = ?
-    """, (session_id,))
+        WHERE user_id = ? AND session_id = ?
+    """, (user_id, session_id))
 
     deleted_count = cursor.rowcount
 
@@ -79,7 +87,7 @@ def delete_messages(session_id):
     return deleted_count
 
 
-def get_all_sessions():
+def get_all_sessions(user_id):
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -92,14 +100,16 @@ def get_all_sessions():
                 SELECT message
                 FROM messages AS first_message
                 WHERE first_message.session_id = messages.session_id
+                AND first_message.user_id = messages.user_id
                 AND first_message.role = 'user'
                 ORDER BY id ASC
                 LIMIT 1
             )
         FROM messages
+        WHERE user_id = ?
         GROUP BY session_id
         ORDER BY MIN(id) DESC
-    """)
+    """, (user_id,))
 
     rows = cursor.fetchall()
     connection.close()
@@ -122,16 +132,16 @@ def get_all_sessions():
     return sessions
 
 
-def get_session_messages(session_id):
+def get_session_messages(user_id, session_id):
     connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
         SELECT role, message
         FROM messages
-        WHERE session_id = ?
+        WHERE user_id = ? AND session_id = ?
         ORDER BY id ASC
-    """, (session_id,))
+    """, (user_id, session_id))
 
     rows = cursor.fetchall()
     connection.close()

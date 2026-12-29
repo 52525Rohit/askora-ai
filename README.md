@@ -134,6 +134,8 @@ Frontend URL: http://localhost:5173
 | GET    | `/sessions/{session_id}` | Get session messages  |
 | DELETE | `/chat/{session_id}`     | Clear chat history    |
 
+Every endpoint except `/` needs an `X-User-Id` header with a UUID. The frontend creates one per browser and keeps it in `localStorage`, so each browser only sees its own chats. This is not a login: anyone who knows an ID can use it.
+
 ## Environment Variables
 
 | Variable         | Description           |

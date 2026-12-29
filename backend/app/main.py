@@ -1,5 +1,7 @@
 
-from fastapi import FastAPI, HTTPException
+from uuid import UUID
+
+from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from google import genai
@@ -45,6 +47,11 @@ app.add_middleware(
 client = genai.Client(api_key=api_key)
 
 
+# This only separates users, it is not a login. Anyone who knows an ID can use it.
+def get_user_id(x_user_id: UUID = Header()):
+    return str(x_user_id)
+
+
 class ChatRequest(BaseModel):
     message: str
     session_id: str
@@ -58,24 +65,24 @@ def home():
 
 
 @app.get("/sessions")
-def get_sessions():
+def get_sessions(user_id: str = Depends(get_user_id)):
     return {
-        "sessions": get_all_sessions()
+        "sessions": get_all_sessions(user_id)
     }
 
 @app.get("/sessions/{session_id}")
-def get_session(session_id: str):
+def get_session(session_id: str, user_id: str = Depends(get_user_id)):
     return {
         "session_id": session_id,
-        "messages": get_session_messages(session_id)
+        "messages": get_session_messages(user_id, session_id)
     }
 
 
 @app.post("/chat")
-def chat(request: ChatRequest):
+def chat(request: ChatRequest, user_id: str = Depends(get_user_id)):
 
     try:
-        history = get_messages(request.session_id)
+        history = get_messages(user_id, request.session_id)
 
         history.append({
             "role": "user",
@@ -101,12 +108,14 @@ def chat(request: ChatRequest):
             raise ValueError("Empty response from AI provider.")
 
         save_message(
+            user_id,
             request.session_id,
             "user",
             request.message
         )
 
         save_message(
+            user_id,
             request.session_id,
             "model",
             answer
@@ -126,9 +135,9 @@ def chat(request: ChatRequest):
 
 
 @app.delete("/chat/{session_id}")
-def clear_chat(session_id: str):
+def clear_chat(session_id: str, user_id: str = Depends(get_user_id)):
 
-    delete_messages(session_id)
+    delete_messages(user_id, session_id)
 
     return {
         "message": "Chat history cleared successfully!",
