@@ -1,120 +1,78 @@
-# Askora AI – Intelligent AI Chatbot
+# Askora AI
 
-Askora AI is an AI-powered chatbot built using React, FastAPI, Python, and Google's Gemini API. It provides an interactive chat experience with persistent conversation history and session management.
+A full-stack AI chatbot with saved conversations, built with React, FastAPI and the Google Gemini API.
+
+[Backend API](https://askora-ai-ox65.onrender.com) · [API docs](https://askora-ai-ox65.onrender.com/docs)
+
+![Askora AI welcome screen with suggested prompts](docs/screenshot.png)
 
 ## Features
 
-- AI-powered conversations using Google Gemini.
-- Real-time chat responses.
-- Persistent chat history using SQLite.
-- Multiple chat sessions.
-- Create new conversations.
-- Switch between previous conversations.
-- Clear chat history.
-- Delete individual conversations.
-- Markdown-rendered AI responses.
-- Responsive light UI.
+- **Context-aware chat:** earlier messages in a conversation are sent to Gemini, so follow-up questions work.
+- **Multiple conversations:** start, reopen, clear and delete chats from the history panel.
+- **Saved history:** messages are stored in SQLite.
+- **Separate history per browser:** each browser only sees its own chats.
+- **Markdown answers:** lists, tables and code blocks are rendered.
+- **Responsive layout:** works on desktop and mobile.
 
-## Tech Stack
+## Tech stack
 
-**Frontend**
+| Layer    | Technologies                                |
+| -------- | ------------------------------------------- |
+| Frontend | React 19, Vite, CSS, React Markdown         |
+| Backend  | Python, FastAPI, Pydantic, Google GenAI SDK |
+| Database | SQLite                                      |
+| Hosting  | Render (backend)                            |
 
-- React
-- Vite
-- JavaScript
-- CSS
-- React Markdown
+## How it works
 
-**Backend**
-
-- Python
-- FastAPI
-- Google Gemini API
-- SQLite
-- Pydantic
-
-## Project Structure
-
-```text
-askora-ai/
-├── backend/
-│   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py
-│   │   └── database.py
-│   ├── requirements.txt
-│   └── .env.example
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── ChatInput.jsx
-│   │   │   ├── MessageList.jsx
-│   │   │   ├── Sidebar.jsx
-│   │   │   └── WelcomeScreen.jsx
-│   │   ├── api.js
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── main.jsx
-│   ├── package.json
-│   └── index.html
-│
-├── .gitignore
-└── README.md
+```mermaid
+flowchart LR
+    UI[React frontend] -->|REST + X-User-Id| API[FastAPI backend]
+    API -->|read and save messages| DB[(SQLite)]
+    API -->|history + new message| AI[Gemini API]
 ```
 
-## Getting Started
+1. The frontend creates a UUID for the browser, keeps it in `localStorage` and sends it with every request.
+2. The backend loads that conversation's history and sends it to Gemini with the new message.
+3. When Gemini answers, both the question and the answer are saved and the answer is returned.
 
-### 1. Clone the Repository
+## Run locally
+
+You need Python 3, Node.js 20.19+ (or 22.12+) and a [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
 git clone https://github.com/52525Rohit/askora-ai.git
 cd askora-ai
 ```
 
-### 2. Backend Setup
+### Backend
 
 ```bash
 cd backend
 python -m venv venv
-```
-
-Activate virtual environment on Windows:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-Install dependencies:
-
-```bash
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # macOS / Linux
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
-
-Copy `backend/.env.example` to `backend/.env` and add your key.
-
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-Get your API key from [Google AI Studio](https://aistudio.google.com/apikey).
-
-### 4. Run Backend
+Copy `.env.example` to `.env`, set `GEMINI_API_KEY`, then start the server:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Backend URL: http://127.0.0.1:8000
+The API runs at http://127.0.0.1:8000, with interactive docs at http://127.0.0.1:8000/docs.
 
-API Documentation: http://127.0.0.1:8000/docs
+### Frontend
 
-### 5. Frontend Setup
+Create `frontend/.env.local` so the app uses your local backend. Without it, the frontend calls the deployed one.
 
-Open another terminal:
+```env
+VITE_API_URL=http://127.0.0.1:8000
+```
+
+In a second terminal:
 
 ```bash
 cd frontend
@@ -122,40 +80,76 @@ npm install
 npm run dev
 ```
 
-Frontend URL: http://localhost:5173
+Open http://localhost:5173.
 
-## API Endpoints
+## Environment variables
 
-| Method | Endpoint                 | Description           |
-| ------ | ------------------------ | --------------------- |
-| GET    | `/`                      | Check backend status  |
-| POST   | `/chat`                  | Send a chat message   |
-| GET    | `/sessions`              | Get all chat sessions |
-| GET    | `/sessions/{session_id}` | Get session messages  |
-| DELETE | `/chat/{session_id}`     | Clear chat history    |
+| Variable         | Used by  | Required | Description                                              |
+| ---------------- | -------- | -------- | -------------------------------------------------------- |
+| `GEMINI_API_KEY` | Backend  | Yes      | Google Gemini API key                                    |
+| `FRONTEND_URL`   | Backend  | No       | Deployed frontend URL, allowed by CORS                   |
+| `VITE_API_URL`   | Frontend | No       | Backend URL. Defaults to the deployed backend on Render  |
 
-Every endpoint except `/` needs an `X-User-Id` header with a UUID. The frontend creates one per browser and keeps it in `localStorage`, so each browser only sees its own chats. This is not a login: anyone who knows an ID can use it.
+## API
 
-## Environment Variables
+| Method | Endpoint                 | Description                           |
+| ------ | ------------------------ | ------------------------------------- |
+| GET    | `/`                      | Check that the backend is running     |
+| POST   | `/chat`                  | Send a message and get an answer      |
+| GET    | `/sessions`              | List conversations                    |
+| GET    | `/sessions/{session_id}` | Get the messages in a conversation    |
+| DELETE | `/chat/{session_id}`     | Delete a conversation's messages      |
 
-| Variable         | Description           |
-| ---------------- | --------------------- |
-| `GEMINI_API_KEY` | Google Gemini API key |
+Every endpoint except `/` needs an `X-User-Id` header containing a UUID:
 
-## Future Improvements
+```bash
+curl -X POST http://127.0.0.1:8000/chat \
+  -H "Content-Type: application/json" \
+  -H "X-User-Id: 11111111-1111-4111-8111-111111111111" \
+  -d '{"session_id": "demo", "message": "What is FastAPI?"}'
+```
 
-- User authentication
-- Streaming AI responses
-- Chat export functionality
-- Conversation search
-- Cloud deployment
+## Tests
+
+The tests cover history isolation between users, the database migration, header validation and CORS. They use a fake Gemini client, so they make no API calls.
+
+```bash
+cd backend
+python test_user_isolation.py
+```
+
+## Project structure
+
+```text
+askora-ai/
+├── backend/
+│   ├── app/
+│   │   ├── main.py               # API routes and Gemini calls
+│   │   └── database.py           # SQLite queries and migration
+│   ├── test_user_isolation.py
+│   ├── requirements.txt
+│   └── .env.example
+├── frontend/
+│   └── src/
+│       ├── components/           # Input, messages, history, welcome screen
+│       ├── api.js                # Backend requests and browser ID
+│       └── App.jsx               # App state and layout
+└── docs/
+    └── screenshot.png
+```
+
+## Known limitations
+
+- The browser ID separates chats but is not a login. Anyone who knows an ID can read its chats.
+- SQLite is a local file, so history is lost if the host does not keep its disk between deploys.
+
+## Roadmap
+
+- User accounts and login
+- PostgreSQL for permanent storage
+- Streaming responses
+- Conversation search and export
 
 ## Author
 
-**Rohit Kumar**
-
-GitHub: [@52525Rohit](https://github.com/52525Rohit)
-
----
-
-If you find this project useful, consider giving it a star ⭐.
+**Rohit Kumar** · [@52525Rohit](https://github.com/52525Rohit)
