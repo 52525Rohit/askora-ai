@@ -8,7 +8,6 @@ def get_connection():
     return sqlite3.connect(DB_NAME)
 
 
-# Create database table
 def create_table():
     connection = get_connection()
     cursor = connection.cursor()
@@ -27,7 +26,6 @@ def create_table():
     connection.close()
 
 
-# Save a message
 def save_message(session_id, role, message):
     connection = get_connection()
     cursor = connection.cursor()
@@ -41,7 +39,6 @@ def save_message(session_id, role, message):
     connection.close()
 
 
-# Get messages of a particular session
 def get_messages(session_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -65,7 +62,6 @@ def get_messages(session_id):
     ]
 
 
-# Delete messages of a particular session
 def delete_messages(session_id):
     connection = get_connection()
     cursor = connection.cursor()
@@ -82,8 +78,6 @@ def delete_messages(session_id):
 
     return deleted_count
 
-
-# Get all chat sessions
 
 def get_all_sessions():
     connection = get_connection()

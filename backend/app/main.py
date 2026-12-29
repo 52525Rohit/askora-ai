@@ -16,7 +16,6 @@ from .database import (
 
 import os
 
-# Load environment variables
 load_dotenv()
 
 api_key = os.getenv("GEMINI_API_KEY")
@@ -25,14 +24,11 @@ if not api_key:
     raise RuntimeError("GEMINI_API_KEY is missing.")
 
 
-# Initialize FastAPI
 app = FastAPI(title="AI Chatbot API")
 
-# Initialize database
 create_table()
 
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -46,17 +42,14 @@ app.add_middleware(
 )
 
 
-# Initialize Gemini
 client = genai.Client(api_key=api_key)
 
 
-# Request model
 class ChatRequest(BaseModel):
     message: str
     session_id: str
 
 
-# Home API
 @app.get("/")
 def home():
     return {
@@ -64,7 +57,6 @@ def home():
     }
 
 
-# Get all chat sessions
 @app.get("/sessions")
 def get_sessions():
     return {
@@ -79,21 +71,17 @@ def get_session(session_id: str):
     }
 
 
-# Chat API
 @app.post("/chat")
 def chat(request: ChatRequest):
 
     try:
-        # Load previous conversation
         history = get_messages(request.session_id)
 
-        # Add current user message
         history.append({
             "role": "user",
             "parts": [{"text": request.message}]
         })
 
-        # Generate AI response
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
             contents=history,
@@ -112,14 +100,12 @@ def chat(request: ChatRequest):
         if not answer:
             raise ValueError("Empty response from AI provider.")
 
-        # Save user message
         save_message(
             request.session_id,
             "user",
             request.message
         )
 
-        # Save AI response
         save_message(
             request.session_id,
             "model",
@@ -139,7 +125,6 @@ def chat(request: ChatRequest):
         )
 
 
-# Clear chat API
 @app.delete("/chat/{session_id}")
 def clear_chat(session_id: str):
 

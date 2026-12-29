@@ -63,8 +63,6 @@ button svg {
   height: 100dvh;
 }
 
-/* Top bar */
-
 .topbar {
   display: flex;
   align-items: center;
@@ -232,8 +230,6 @@ button svg {
   color: var(--danger);
   background: var(--danger-bg);
 }
-
-/* Conversation */
 
 .main-chat {
   flex: 1;
@@ -501,8 +497,6 @@ button svg {
   border-radius: 18px;
   font-size: 15px;
 }
-
-/* Composer */
 
 .composer-area {
   padding: 0 24px 14px;
