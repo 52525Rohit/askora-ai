@@ -7,12 +7,12 @@ function MessageList({ messages, loading }) {
       {messages.map((item, index) => (
         <div key={index} className={`message ${item.role}`}>
           {item.role === "assistant" && (
-            <div className="assistant-avatar">✦</div>
+            <img className="assistant-avatar" src="/favicon.svg" alt="" />
           )}
 
           <div className="message-content">
             {item.role === "assistant" && (
-              <span className="message-author">Nova AI</span>
+              <span className="message-author">Askora AI</span>
             )}
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
               {item.text}
@@ -23,9 +23,9 @@ function MessageList({ messages, loading }) {
 
       {loading && (
         <div className="message assistant">
-          <div className="assistant-avatar">✦</div>
+          <img className="assistant-avatar" src="/favicon.svg" alt="" />
           <div className="message-content loading-message">
-            <span className="message-author">Nova AI</span>
+            <span className="message-author">Askora AI</span>
             <div className="loading-indicator">
               <span></span>
               <span></span>

@@ -1,21 +1,28 @@
+import {
+  RiBookOpenLine,
+  RiCodeSSlashLine,
+  RiHammerLine,
+  RiLightbulbLine,
+} from "react-icons/ri";
+
 const suggestions = [
   {
-    icon: "💻",
+    icon: <RiLightbulbLine />,
     title: "Explain a concept",
     prompt: "Explain React hooks with simple examples.",
   },
   {
-    icon: "🐍",
+    icon: <RiCodeSSlashLine />,
     title: "Help me with coding",
     prompt: "Give me a beginner-friendly Python coding challenge.",
   },
   {
-    icon: "🚀",
+    icon: <RiHammerLine />,
     title: "Build something",
     prompt: "Suggest a practical full-stack project I can build.",
   },
   {
-    icon: "🧠",
+    icon: <RiBookOpenLine />,
     title: "Learn something new",
     prompt: "Explain how large language models work in simple words.",
   },
@@ -24,31 +31,22 @@ const suggestions = [
 function WelcomeScreen({ loading, onSelectPrompt }) {
   return (
     <div className="welcome-screen">
-      <div className="welcome-icon">✦</div>
-      <span className="welcome-eyebrow">
-        YOUR PERSONAL AI ASSISTANT
-      </span>
-      <h2>
-        What can I help you
-        <br />
-        with today?
-      </h2>
-      <p>
-        Ask a question, explore an idea, or start building something
-        amazing.
-      </p>
+      <h2>What can I help you with today?</h2>
+      <p>Ask a question below, or start with one of these.</p>
 
-      <div className="suggestion-grid">
+      <div className="suggestion-list">
         {suggestions.map((item) => (
           <button
-            className="suggestion-card"
+            className="suggestion"
             key={item.title}
             onClick={() => onSelectPrompt(item.prompt)}
             disabled={loading}
           >
             <span className="suggestion-icon">{item.icon}</span>
-            <strong>{item.title}</strong>
-            <small>{item.prompt}</small>
+            <span>
+              <strong>{item.title}</strong>
+              <small>{item.prompt}</small>
+            </span>
           </button>
         ))}
       </div>

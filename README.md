@@ -13,7 +13,7 @@ Askora AI is an AI-powered chatbot built using React, FastAPI, Python, and Googl
 - Clear chat history.
 - Delete individual conversations.
 - Markdown-rendered AI responses.
-- Responsive dark-themed UI.
+- Responsive light UI.
 
 ## Tech Stack
 

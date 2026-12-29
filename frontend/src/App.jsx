@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { RiAddLine, RiEraserLine, RiHistoryLine } from "react-icons/ri";
 import * as api from "./api";
 import ChatInput from "./components/ChatInput";
 import MessageList from "./components/MessageList";
@@ -13,6 +14,7 @@ function App() {
   const [sessionId, setSessionId] = useState(() => crypto.randomUUID());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const messagesEndRef = useRef(null);
 
@@ -21,8 +23,19 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (messages.length === 0) {
+      messagesEndRef.current?.parentElement.scrollTo(0, 0);
+      return;
+    }
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (e) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
 
   const loadSessions = async () => {
     try {
@@ -41,10 +54,13 @@ function App() {
     setMessages([]);
     setMessage("");
     setError("");
+    setMenuOpen(false);
   };
 
   const selectSession = async (selectedSessionId) => {
     if (loading) return;
+
+    setMenuOpen(false);
 
     try {
       setLoading(true);
@@ -152,31 +168,54 @@ function App() {
 
   return (
     <div className="app">
+      <header className="topbar">
+        <img src="/favicon.svg" alt="" />
+        <h1>Askora AI</h1>
+
+        {messages.length > 0 && (
+          <button
+            className="bar-button"
+            onClick={clearChat}
+            disabled={loading}
+            aria-label="Clear chat"
+          >
+            <RiEraserLine /> <span>Clear chat</span>
+          </button>
+        )}
+        <button
+          className="bar-button open-menu"
+          onClick={() => setMenuOpen(true)}
+          aria-label="History"
+          aria-expanded={menuOpen}
+          aria-controls="history"
+        >
+          <RiHistoryLine /> <span>History</span>
+        </button>
+        <button
+          className="bar-button primary new-chat-button"
+          onClick={newChat}
+          disabled={loading}
+          aria-label="New chat"
+        >
+          <RiAddLine /> <span>New chat</span>
+        </button>
+      </header>
+
+      {menuOpen && (
+        <div className="backdrop" onClick={() => setMenuOpen(false)} />
+      )}
+
       <Sidebar
         sessions={sessions}
         sessionId={sessionId}
         loading={loading}
-        onNewChat={newChat}
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
         onSelectSession={selectSession}
         onDeleteSession={deleteSession}
       />
 
       <main className="main-chat">
-        <header className="chat-header">
-          <div>
-            <span className="header-label">WORKSPACE</span>
-            <h1>AI Assistant</h1>
-          </div>
-
-          <button
-            className="clear-button"
-            onClick={clearChat}
-            disabled={loading || messages.length === 0}
-          >
-            <span>↻</span> Clear chat
-          </button>
-        </header>
-
         <section className="chat-messages">
           {messages.length === 0 && (
             <WelcomeScreen loading={loading} onSelectPrompt={setMessage} />
@@ -184,7 +223,7 @@ function App() {
 
           <MessageList messages={messages} loading={loading} />
 
-          {error && <div className="error-message">{error}</div>}
+          {error && <div className="error-message" role="alert">{error}</div>}
 
           <div ref={messagesEndRef} />
         </section>

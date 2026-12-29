@@ -1,34 +1,25 @@
-import { RiDeleteBin6Line } from "react-icons/ri";
+import { RiCloseLine, RiDeleteBin6Line } from "react-icons/ri";
 
 function Sidebar({
   sessions,
   sessionId,
   loading,
-  onNewChat,
+  open,
+  onClose,
   onSelectSession,
   onDeleteSession,
 }) {
   return (
-    <aside className="sidebar">
-      <div className="brand">
-        <div className="brand-icon">✦</div>
-        <div>
-          <h2>Askora AI</h2>
-          <span>Your AI workspace</span>
-        </div>
-      </div>
-
-      <button
-        className="new-chat-button"
-        onClick={onNewChat}
-        disabled={loading}
-      >
-        <span>＋</span> New conversation
-      </button>
-
+    <aside id="history" className={`sidebar ${open ? "open" : ""}`}>
       <div className="history-heading">
-        <span>YOUR HISTORY</span>
-        <span>{sessions.length}</span>
+        <h2>Your chats</h2>
+        <button
+          className="close-menu"
+          onClick={onClose}
+          aria-label="Close history"
+        >
+          <RiCloseLine />
+        </button>
       </div>
 
       <div className="sessions-list">
@@ -65,11 +56,6 @@ function Sidebar({
             </div>
           ))
         )}
-      </div>
-
-      <div className="sidebar-footer">
-        <div className="online-dot"></div>
-        <span>AI assistant is ready</span>
       </div>
     </aside>
   );
